@@ -63,6 +63,17 @@ CheckCopyAndNormalizeVecs(int rows, int dim, float diff) {
     }
 }
 
+TEST_CASE("Distance-by-ID chunk pin budgets are request-local", "[dataset]") {
+    auto query = knowhere::GenDataSet(1, 1, nullptr);
+    auto other = knowhere::GenDataSet(1, 1, nullptr);
+    REQUIRE(query->GetCalcDistByIDsChunkPinBatchSize() == 0);
+    query->SetCalcDistByIDsChunkPinBatchSize(7);
+    REQUIRE(query->GetCalcDistByIDsChunkPinBatchSize() == 7);
+    REQUIRE(other->GetCalcDistByIDsChunkPinBatchSize() == 0);
+    query->SetCalcDistByIDsChunkPinBatchSize(0);
+    REQUIRE(query->GetCalcDistByIDsChunkPinBatchSize() == 0);
+}
+
 TEST_CASE("Sealed build tensors transfer once and borrowed tensors remain available", "[dataset]") {
     auto rows = knowhere::DataSet::AllocateTensor(128);
     auto* data = rows.get();

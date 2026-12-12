@@ -309,6 +309,22 @@ class DataSet : public std::enable_shared_from_this<const DataSet> {
         this->data_[meta::DIM] = Var(std::in_place_index<4>, dim);
     }
 
+    // Per-request chunk budget for distance-by-ID reads. Zero pins the full input.
+    static constexpr const char* kCalcDistByIDsChunkPinBatchSize = "calc_dist_by_ids_chunk_pin_batch_size";
+
+    void
+    SetCalcDistByIDsChunkPinBatchSize(uint32_t size) {
+        std::unique_lock lock(mutex_);
+        data_[kCalcDistByIDsChunkPinBatchSize] = static_cast<int64_t>(size);
+    }
+
+    uint32_t
+    GetCalcDistByIDsChunkPinBatchSize() const {
+        std::shared_lock lock(mutex_);
+        auto it = data_.find(kCalcDistByIDsChunkPinBatchSize);
+        return it == data_.end() ? 0 : static_cast<uint32_t>(std::get<int64_t>(it->second));
+    }
+
     void
     SetTensorBeginId(const int64_t offset) {
         std::unique_lock lock(mutex_);
